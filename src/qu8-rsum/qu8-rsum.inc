@@ -30,6 +30,12 @@ XNN_UKERNEL(xnn_arch_x86_avx2, xnn_qu8_rsum_ukernel__avx2_u128_acc2, 128, false,
 XNN_UKERNEL(xnn_arch_x86_avx2, xnn_qu8_rsum_ukernel__avx2_u128_acc4, 128, false, uint8_t, uint32_t, struct xnn_qs8_rsum_params, NULL)
 #endif  // XNN_ENABLE_AVX2 && (XNN_ARCH_X86 || XNN_ARCH_X86_64)
 
+#if XNN_ENABLE_AVX512SKX && (XNN_ARCH_X86 || XNN_ARCH_X86_64)
+XNN_UKERNEL(xnn_arch_x86_avx512skx, xnn_qu8_rsum_ukernel__avx512skx_u64, 64, false, uint8_t, uint32_t, struct xnn_qs8_rsum_params, NULL)
+XNN_UKERNEL(xnn_arch_x86_avx512skx, xnn_qu8_rsum_ukernel__avx512skx_u128_acc2, 128, false, uint8_t, uint32_t, struct xnn_qs8_rsum_params, NULL)
+XNN_UKERNEL(xnn_arch_x86_avx512skx, xnn_qu8_rsum_ukernel__avx512skx_u256_acc2, 256, false, uint8_t, uint32_t, struct xnn_qs8_rsum_params, NULL)
+#endif  // XNN_ENABLE_AVX512SKX && (XNN_ARCH_X86 || XNN_ARCH_X86_64)
+
 #if XNN_ARCH_WASMSIMD || XNN_ARCH_WASMRELAXEDSIMD
 XNN_UKERNEL(xnn_arch_none, xnn_qu8_rsum_ukernel__wasmsimd_u8, 8, false, uint8_t, uint32_t, struct xnn_qs8_rsum_params, NULL)
 XNN_UKERNEL(xnn_arch_none, xnn_qu8_rsum_ukernel__wasmsimd_u16_acc2, 16, false, uint8_t, uint32_t, struct xnn_qs8_rsum_params, NULL)

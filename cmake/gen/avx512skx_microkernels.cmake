@@ -95,6 +95,7 @@ SET(PROD_AVX512SKX_MICROKERNEL_SRCS
   src/qu8-gemm/gen/qu8-gemm-7x16c8-minmax-fp32-avx512skx-prfm.c
   src/qu8-igemm/gen/qu8-igemm-1x16c8-minmax-fp32-avx512skx-prfm.c
   src/qu8-igemm/gen/qu8-igemm-7x16c8-minmax-fp32-avx512skx-prfm.c
+  src/qu8-rsum/gen/qu8-rsum-avx512skx-u128-acc2.c
   src/qu8-vadd/gen/qu8-vadd-minmax-avx512skx-mul32-ld128-u16.c
   src/qu8-vaddc/gen/qu8-vaddc-minmax-avx512skx-mul32-ld128-u16.c
   src/s8-vclamp/s8-vclamp-avx512skx-u256.c
@@ -382,6 +383,8 @@ SET(NON_PROD_AVX512SKX_MICROKERNEL_SRCS
   src/qu8-igemm/gen/qu8-igemm-7x16c8-minmax-fp32-avx512skx.c
   src/qu8-igemm/gen/qu8-igemm-8x16c8-minmax-fp32-avx512skx-prfm.c
   src/qu8-igemm/gen/qu8-igemm-8x16c8-minmax-fp32-avx512skx.c
+  src/qu8-rsum/gen/qu8-rsum-avx512skx-u64.c
+  src/qu8-rsum/gen/qu8-rsum-avx512skx-u256-acc2.c
   src/qu8-vadd/gen/qu8-vadd-minmax-avx512skx-mul32-ld128-u32.c
   src/qu8-vaddc/gen/qu8-vaddc-minmax-avx512skx-mul32-ld128-u32.c
   src/x8-lut/gen/x8-lut-avx512skx-vpshufb-u128.c

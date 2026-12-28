@@ -27,6 +27,11 @@ tools/xngen src/qu8-rsum/avx2.c.in   -D CHANNEL_TILE=64  -D ACCUMULATORS=2 -D DA
 tools/xngen src/qu8-rsum/avx2.c.in   -D CHANNEL_TILE=128 -D ACCUMULATORS=2 -D DATATYPE=QU8 -o src/qu8-rsum/gen/qu8-rsum-avx2-u128-acc2.c &
 tools/xngen src/qu8-rsum/avx2.c.in   -D CHANNEL_TILE=128 -D ACCUMULATORS=4 -D DATATYPE=QU8 -o src/qu8-rsum/gen/qu8-rsum-avx2-u128-acc4.c &
 
+################################# x86 AVX512SKX ###############################
+tools/xngen src/qu8-rsum/avx512skx.c.in -D CHANNEL_TILE=64  -D ACCUMULATORS=1 -o src/qu8-rsum/gen/qu8-rsum-avx512skx-u64.c &
+tools/xngen src/qu8-rsum/avx512skx.c.in -D CHANNEL_TILE=128 -D ACCUMULATORS=2 -o src/qu8-rsum/gen/qu8-rsum-avx512skx-u128-acc2.c &
+tools/xngen src/qu8-rsum/avx512skx.c.in -D CHANNEL_TILE=256 -D ACCUMULATORS=2 -o src/qu8-rsum/gen/qu8-rsum-avx512skx-u256-acc2.c &
+
 ################################### Wasm SIMD #################################
 tools/xngen src/qs8-rsum/wasmsimd.c.in -D CHANNEL_TILE=8  -D ACCUMULATORS=1 -D DATATYPE=QU8 -o src/qu8-rsum/gen/qu8-rsum-wasmsimd-u8.c &
 tools/xngen src/qs8-rsum/wasmsimd.c.in -D CHANNEL_TILE=16 -D ACCUMULATORS=2 -D DATATYPE=QU8 -o src/qu8-rsum/gen/qu8-rsum-wasmsimd-u16-acc2.c &
