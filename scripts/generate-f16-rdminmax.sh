@@ -14,6 +14,24 @@ tools/xngen src/f16-rdminmax/rvv.c.in -D LMUL=8 -D ACCUMULATORS=2 -D OP=MAX -o s
 
 tools/xngen src/f16-rdminmax/rvv.c.in -D LMUL=8 -D ACCUMULATORS=2 -D OP=MIN -o src/f16-rdminmax/gen/f16-rdmin-2p2x-rvvfp16arith-u8v.c &
 
+################################### x86 SSE4.1 ################################
+tools/xngen src/f16-rdminmax/s16-simd.c.in -D CHANNELS=32 -D ACCUMULATORS=2 -D OP=MAX -D ARCH=sse41 -o src/f16-rdminmax/gen/f16-rdmax-2p2x-sse41-u32.c &
+tools/xngen src/f16-rdminmax/s16-simd.c.in -D CHANNELS=32 -D ACCUMULATORS=2 -D OP=MIN -D ARCH=sse41 -o src/f16-rdminmax/gen/f16-rdmin-2p2x-sse41-u32.c &
+
+#################################### x86 AVX2 #################################
+tools/xngen src/f16-rdminmax/s16-simd.c.in -D CHANNELS=32 -D ACCUMULATORS=2 -D OP=MAX -D ARCH=avx2 -o src/f16-rdminmax/gen/f16-rdmax-2p2x-avx2-u32.c &
+tools/xngen src/f16-rdminmax/s16-simd.c.in -D CHANNELS=32 -D ACCUMULATORS=2 -D OP=MIN -D ARCH=avx2 -o src/f16-rdminmax/gen/f16-rdmin-2p2x-avx2-u32.c &
+tools/xngen src/f16-rdminmax/s16-simd.c.in -D CHANNELS=64 -D ACCUMULATORS=2 -D OP=MAX -D ARCH=avx2 -o src/f16-rdminmax/gen/f16-rdmax-2p2x-avx2-u64.c &
+tools/xngen src/f16-rdminmax/s16-simd.c.in -D CHANNELS=64 -D ACCUMULATORS=2 -D OP=MIN -D ARCH=avx2 -o src/f16-rdminmax/gen/f16-rdmin-2p2x-avx2-u64.c &
+
+################################# x86 AVX512SKX ###############################
+tools/xngen src/f16-rdminmax/s16-simd.c.in -D CHANNELS=32 -D ACCUMULATORS=2 -D OP=MAX -D ARCH=avx512skx -o src/f16-rdminmax/gen/f16-rdmax-2p2x-avx512skx-u32.c &
+tools/xngen src/f16-rdminmax/s16-simd.c.in -D CHANNELS=32 -D ACCUMULATORS=2 -D OP=MIN -D ARCH=avx512skx -o src/f16-rdminmax/gen/f16-rdmin-2p2x-avx512skx-u32.c &
+tools/xngen src/f16-rdminmax/s16-simd.c.in -D CHANNELS=64 -D ACCUMULATORS=2 -D OP=MAX -D ARCH=avx512skx -o src/f16-rdminmax/gen/f16-rdmax-2p2x-avx512skx-u64.c &
+tools/xngen src/f16-rdminmax/s16-simd.c.in -D CHANNELS=64 -D ACCUMULATORS=2 -D OP=MIN -D ARCH=avx512skx -o src/f16-rdminmax/gen/f16-rdmin-2p2x-avx512skx-u64.c &
+tools/xngen src/f16-rdminmax/s16-simd.c.in -D CHANNELS=128 -D ACCUMULATORS=2 -D OP=MAX -D ARCH=avx512skx -o src/f16-rdminmax/gen/f16-rdmax-2p2x-avx512skx-u128.c &
+tools/xngen src/f16-rdminmax/s16-simd.c.in -D CHANNELS=128 -D ACCUMULATORS=2 -D OP=MIN -D ARCH=avx512skx -o src/f16-rdminmax/gen/f16-rdmin-2p2x-avx512skx-u128.c &
+
 #################################### Scalar ###################################
 tools/xngen src/f16-rdminmax/simd.c.in -D CHANNELS=2 -D ACCUMULATORS=2 -D OP=MAX -D ARCH=scalar -o src/f16-rdminmax/gen/f16-rdmax-2p2x-scalar-u2.c &
 

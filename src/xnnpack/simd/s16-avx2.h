@@ -18,7 +18,7 @@
 // SIMD vector type for s16 using AVX2.
 typedef __m256i xnn_simd_s16_t;
 #define xnn_simd_size_s16 16
-#define xnn_simd_log2_size_s16 3
+#define xnn_simd_log2_size_s16 4
 #define xnn_simd_bytes_s16 (xnn_simd_size_s16 * sizeof(int16_t))
 
 #define XNN_SIMD_CONST_S16(var, val) \

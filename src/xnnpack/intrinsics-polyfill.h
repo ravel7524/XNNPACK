@@ -85,6 +85,10 @@ static XNN_INTRINSIC __mmask16 _cvtu32_mask16(unsigned int mask) {
   return (__mmask16)mask;
 }
 
+static XNN_INTRINSIC __mmask32 _cvtu32_mask32(unsigned int mask) {
+  return (__mmask32)mask;
+}
+
 static XNN_INTRINSIC __mmask64 _cvtu64_mask64(unsigned long long mask) {
   return (__mmask64)mask;
 }

@@ -1,0 +1,144 @@
+// Copyright 2026 Google LLC
+//
+// This source code is licensed under the BSD-style license found in the
+// LICENSE file in the root directory of this source tree.
+
+$assert OP in ["MAX", "MIN"]
+$assert ARCH in ["sse41", "avx2", "avx512skx"]
+#include <assert.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#include "src/xnnpack/common.h"
+#include "src/xnnpack/reduce.h"
+#include "src/xnnpack/simd/s16-${ARCH}.h"
+
+$EMIT_MIN = "MIN" in OP
+$EMIT_MAX = "MAX" in OP
+$SIMD_SIZE = {"sse41": 8, "avx2": 16, "avx512skx": 32}[ARCH]
+
+void xnn_f16_rd${OP.lower()}_ukernel_${ACCUMULATORS}p${ACCUMULATORS}x__${ARCH}_u${CHANNELS}(
+    size_t rows,
+    size_t channels,
+    const void* input_ptr,
+    size_t input_stride,
+    const void* zero,
+    void* output_ptr,
+    const void* params)
+{
+  const int16_t* input = (const int16_t*) input_ptr;
+  int16_t* output = (int16_t*) output_ptr;
+  assert(rows != 0);
+  assert(channels != 0);
+  assert(input != NULL);
+  assert(output != NULL);
+
+  size_t input_increment = ${ACCUMULATORS} * input_stride;
+  for (; channels >= ${CHANNELS}; channels -= ${CHANNELS}) {
+    const int16_t* i0 = input;
+    $for ACC in range(1, ACCUMULATORS):
+      const int16_t* i${ACC} = (const int16_t*) ((uintptr_t) input + ${ACC} * input_stride);
+
+    $if EMIT_MIN:
+      xnn_simd_s16_t vmin0 = xnn_signcomplement_s16(xnn_loadu_s16(output));
+    $if EMIT_MAX:
+      xnn_simd_s16_t vmax0 = xnn_signcomplement_s16(xnn_loadu_s16(output));
+    $for C in range(SIMD_SIZE, CHANNELS, SIMD_SIZE):
+      $if EMIT_MIN:
+        xnn_simd_s16_t vmin${C} = xnn_signcomplement_s16(xnn_loadu_s16((const int16_t*) ((uintptr_t) output + ${C} * sizeof(int16_t))));
+      $if EMIT_MAX:
+        xnn_simd_s16_t vmax${C} = xnn_signcomplement_s16(xnn_loadu_s16((const int16_t*) ((uintptr_t) output + ${C} * sizeof(int16_t))));
+
+    for (int r = rows; r > 0; r -= ${ACCUMULATORS}) {
+      $for ACC in range(1, ACCUMULATORS):
+        if XNN_UNPREDICTABLE(r < ${ACC+1}) {
+          i${ACC} = i${ACC - 1};
+        }
+      $for ACC in range(ACCUMULATORS):
+        $for C in range(0, CHANNELS, SIMD_SIZE):
+          const xnn_simd_s16_t vin_${ACC}_${C} = xnn_signcomplement_s16(xnn_loadu_s16(&i${ACC}[${C}]));
+      $for ACC in range(ACCUMULATORS):
+        $for C in range(0, CHANNELS, SIMD_SIZE):
+          $if EMIT_MIN:
+            vmin${C} = xnn_min_s16(vmin${C}, vin_${ACC}_${C});
+          $if EMIT_MAX:
+            vmax${C} = xnn_max_s16(vmax${C}, vin_${ACC}_${C});
+
+      $for ACC in range(0, ACCUMULATORS):
+        i${ACC} = (const int16_t*) ((uintptr_t) i${ACC} + input_increment);
+    }
+
+    $for C in range(0, CHANNELS, SIMD_SIZE):
+      $if EMIT_MIN:
+        xnn_storeu_s16(output, xnn_signcomplement_s16(vmin${C}));
+      $if EMIT_MAX:
+        xnn_storeu_s16(output, xnn_signcomplement_s16(vmax${C}));
+      output = (int16_t*) ((uintptr_t) output + xnn_simd_bytes_s16);
+
+    input = (const int16_t*) ((uintptr_t) input + ${CHANNELS} * sizeof(int16_t));
+  }
+  if (channels != 0) {
+    input_increment = ${ACCUMULATORS} * input_stride;
+    do {
+      const int16_t* i0 = input;
+      $for ACC in range(1, ACCUMULATORS):
+        const int16_t* i${ACC} = (const int16_t*) ((uintptr_t) input + ${ACC} * input_stride);
+
+      $if EMIT_MIN:
+        xnn_simd_s16_t vmin;
+      $if EMIT_MAX:
+        xnn_simd_s16_t vmax;
+
+      if (channels >= xnn_simd_size_s16) {
+        $if EMIT_MIN:
+          vmin = xnn_signcomplement_s16(xnn_loadu_s16(output));
+        $if EMIT_MAX:
+          vmax = xnn_signcomplement_s16(xnn_loadu_s16(output));
+      } else {
+        $if EMIT_MIN:
+          vmin = xnn_signcomplement_s16(xnn_load_tail_safe_s16(output, channels));
+        $if EMIT_MAX:
+          vmax = xnn_signcomplement_s16(xnn_load_tail_safe_s16(output, channels));
+      }
+
+      for (int r = rows; r > 0; r -= ${ACCUMULATORS}) {
+        $for ACC in range(1, ACCUMULATORS):
+          if XNN_UNPREDICTABLE(r < ${ACC+1}) {
+            i${ACC} = i${ACC - 1};
+          }
+        $for ACC in range(ACCUMULATORS):
+          xnn_simd_s16_t vin${ACC};
+        $for ACC in range(ACCUMULATORS):
+          if (channels >= xnn_simd_size_s16) {
+            vin${ACC} = xnn_signcomplement_s16(xnn_loadu_s16(&i${ACC}[0]));
+          } else {
+            vin${ACC} = xnn_signcomplement_s16(xnn_load_tail_s16(&i${ACC}[0], channels));
+          }
+        $for ACC in range(ACCUMULATORS):
+          $if EMIT_MIN:
+            vmin = xnn_min_s16(vmin, vin${ACC});
+          $if EMIT_MAX:
+            vmax = xnn_max_s16(vmax, vin${ACC});
+        $for ACC in range(ACCUMULATORS):
+          i${ACC} = (const int16_t*) ((uintptr_t) i${ACC} + input_increment);
+      }
+
+      if (channels >= xnn_simd_size_s16) {
+        $if EMIT_MIN:
+          xnn_storeu_s16(output, xnn_signcomplement_s16(vmin));
+        $if EMIT_MAX:
+          xnn_storeu_s16(output, xnn_signcomplement_s16(vmax));
+        output = (int16_t*) ((uintptr_t) output + xnn_simd_bytes_s16);
+        input = (const int16_t*) ((uintptr_t) input + xnn_simd_bytes_s16);
+        channels -= xnn_simd_size_s16;
+      } else {
+        $if EMIT_MIN:
+          xnn_store_tail_s16(output, xnn_signcomplement_s16(vmin), channels);
+        $if EMIT_MAX:
+          xnn_store_tail_s16(output, xnn_signcomplement_s16(vmax), channels);
+
+        channels = 0;
+      }
+    } while (channels != 0);
+  }
+}

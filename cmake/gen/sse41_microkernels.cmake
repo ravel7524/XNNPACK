@@ -12,6 +12,8 @@
 SET(PROD_SSE41_MICROKERNEL_SRCS
   src/f16-f32-vcvt/gen/f16-f32-vcvt-sse41-int16-u16.c
   src/f16-maxpool/gen/f16-maxpool-9p-minmax-sse41-u8.c
+  src/f16-rdminmax/gen/f16-rdmax-2p2x-sse41-u32.c
+  src/f16-rdminmax/gen/f16-rdmin-2p2x-sse41-u32.c
   src/f32-f16-vcvt/gen/f32-f16-vcvt-sse41-u8.c
   src/f32-qc4w-gemm/gen/f32-qc4w-gemm-1x8-minmax-sse41-dup.c
   src/f32-qc4w-gemm/gen/f32-qc4w-gemm-4x8-minmax-sse41-dup.c
