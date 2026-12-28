@@ -1992,3 +1992,73 @@ TEST(MAX_POOLING_NHWC_F32, reshape_zero_batch_writes_output_dims) {
   EXPECT_EQ(output_height, 5u);
   EXPECT_EQ(output_width, 11u);
 }
+
+TEST(MAX_POOLING_NHWC_F32, reshape_input_pixel_stride_change_rebuilds_indirection) {
+  ASSERT_EQ(xnn_status_success, xnn_initialize(/*allocator=*/nullptr));
+  xnn_operator_t maxpool_op = nullptr;
+  ASSERT_EQ(xnn_status_success, xnn_create_max_pooling2d_nhwc_f32(
+                                    /*padding_top=*/0, /*padding_right=*/0,
+                                    /*padding_bottom=*/0, /*padding_left=*/0,
+                                    /*pooling_height=*/2, /*pooling_width=*/2,
+                                    /*stride_height=*/1, /*stride_width=*/1,
+                                    /*dilation_height=*/1, /*dilation_width=*/1,
+                                    -std::numeric_limits<float>::infinity(),
+                                    +std::numeric_limits<float>::infinity(),
+                                    /*flags=*/0, &maxpool_op));
+  std::unique_ptr<xnn_operator, decltype(&xnn_delete_operator)> auto_op(
+      maxpool_op, xnn_delete_operator);
+
+  const size_t height = 3;
+  const size_t width = 3;
+  const size_t channels = 4;
+  size_t output_height = 0;
+  size_t output_width = 0;
+
+  xnnpack::Buffer<float> packed_input(height * width * channels, 1.0f,
+                                      xnnpack::XnnExtraBytes);
+  xnnpack::Buffer<float> output(2 * 2 * channels, 0.0f);
+  ASSERT_EQ(xnn_status_success,
+            xnn_reshape_max_pooling2d_nhwc_f32(
+                maxpool_op, /*batch_size=*/1, height, width, channels,
+                /*input_pixel_stride=*/channels,
+                /*output_pixel_stride=*/channels, &output_height, &output_width,
+                /*threadpool=*/nullptr));
+  ASSERT_EQ(xnn_status_success,
+            xnn_setup_max_pooling2d_nhwc_f32(maxpool_op, packed_input.data(),
+                                             output.data()));
+  ASSERT_EQ(xnn_status_success,
+            xnn_run_operator(maxpool_op, /*threadpool=*/nullptr));
+  for (float v : output) {
+    EXPECT_EQ(v, 1.0f);
+  }
+
+  const size_t strided_pixel_stride = 8;
+  xnnpack::Buffer<float> strided_input(height * width * strided_pixel_stride,
+                                       999.0f, xnnpack::XnnExtraBytes);
+  for (size_t i = 0; i < height * width; ++i) {
+    for (size_t c = 0; c < channels; ++c) {
+      strided_input[i * strided_pixel_stride + c] =
+          static_cast<float>(i * channels + c);
+    }
+  }
+  ASSERT_EQ(xnn_status_success,
+            xnn_reshape_max_pooling2d_nhwc_f32(
+                maxpool_op, /*batch_size=*/1, height, width, channels,
+                /*input_pixel_stride=*/strided_pixel_stride,
+                /*output_pixel_stride=*/channels, &output_height, &output_width,
+                /*threadpool=*/nullptr));
+  ASSERT_EQ(xnn_status_success,
+            xnn_setup_max_pooling2d_nhwc_f32(maxpool_op, strided_input.data(),
+                                             output.data()));
+  ASSERT_EQ(xnn_status_success,
+            xnn_run_operator(maxpool_op, /*threadpool=*/nullptr));
+  for (size_t oy = 0; oy < output_height; ++oy) {
+    for (size_t ox = 0; ox < output_width; ++ox) {
+      for (size_t c = 0; c < channels; ++c) {
+        const float expected =
+            static_cast<float>(((oy + 1) * width + (ox + 1)) * channels + c);
+        EXPECT_EQ(output[(oy * output_width + ox) * channels + c], expected);
+      }
+    }
+  }
+}

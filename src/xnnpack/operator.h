@@ -197,6 +197,7 @@ struct xnn_convolution_operator {
   size_t last_input_height;
   size_t last_input_width;
   size_t last_input_channels;
+  size_t last_input_pixel_stride;
   const void* last_input;
   size_t last_output_height;
   size_t last_output_width;
