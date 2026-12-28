@@ -306,6 +306,12 @@ enum xnn_status xnn_define_static_resize_bilinear_2d(
       return xnn_status_unsupported_parameter;
   }
 
+  status = xnn_subgraph_check_datatype_matches(
+      xnn_node_type_static_resize_bilinear_2d, input_id, input_value, output_id, output_value);
+  if (status != xnn_status_success) {
+    return status;
+  }
+
   status = xnn_subgraph_check_quantization_parameter_matches(
       xnn_node_type_static_resize_bilinear_2d, input_id, input_value, output_id, output_value);
   if (status != xnn_status_success) {

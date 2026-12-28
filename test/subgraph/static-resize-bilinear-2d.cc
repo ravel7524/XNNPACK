@@ -201,6 +201,46 @@ TEST(ResizeBilinear, DefineRejectsUnsupportedOutputDatatype) {
             xnn_status_unsupported_parameter);
 }
 
+TEST(ResizeBilinear, DefineRejectsMismatchedDatatypes) {
+  const xnn_quantization_params q = {/*zero_point=*/0, /*scale=*/1.0f};
+  {
+    SubgraphTester subgraph(2);
+    subgraph.AddInputTensor(4, xnn_datatype_fp32, 0)
+        .AddOutputTensor(4, xnn_datatype_fp16, 1);
+    EXPECT_EQ(xnn_define_static_resize_bilinear_2d(
+                  subgraph.Subgraph(), /*new_height=*/4, /*new_width=*/4,
+                  /*input_id=*/0, /*output_id=*/1, /*flags=*/0),
+              xnn_status_invalid_parameter);
+  }
+  {
+    SubgraphTester subgraph(2);
+    subgraph.AddInputTensor(4, xnn_datatype_fp16, 0)
+        .AddOutputTensor(4, xnn_datatype_fp32, 1);
+    EXPECT_EQ(xnn_define_static_resize_bilinear_2d(
+                  subgraph.Subgraph(), /*new_height=*/4, /*new_width=*/4,
+                  /*input_id=*/0, /*output_id=*/1, /*flags=*/0),
+              xnn_status_invalid_parameter);
+  }
+  {
+    SubgraphTester subgraph(2);
+    subgraph.AddInputTensor(4, xnn_datatype_qint8, q, 0)
+        .AddOutputTensor(4, xnn_datatype_quint8, q, 1);
+    EXPECT_EQ(xnn_define_static_resize_bilinear_2d(
+                  subgraph.Subgraph(), /*new_height=*/4, /*new_width=*/4,
+                  /*input_id=*/0, /*output_id=*/1, /*flags=*/0),
+              xnn_status_invalid_parameter);
+  }
+  {
+    SubgraphTester subgraph(2);
+    subgraph.AddInputTensor(4, xnn_datatype_qint8, q, 0)
+        .AddOutputTensor(4, xnn_datatype_fp32, 1);
+    EXPECT_EQ(xnn_define_static_resize_bilinear_2d(
+                  subgraph.Subgraph(), /*new_height=*/4, /*new_width=*/4,
+                  /*input_id=*/0, /*output_id=*/1, /*flags=*/0),
+              xnn_status_invalid_parameter);
+  }
+}
+
 TEST(ResizeBilinear, DefineRejectsUnknownFlags) {
   SubgraphTester subgraph(2);
   subgraph.AddInputTensor(4, xnn_datatype_fp32, 0)
