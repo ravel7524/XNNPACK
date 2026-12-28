@@ -156,6 +156,12 @@ static void init_s8_maxpool_config(void) {
     const struct xnn_hardware_config* hardware_config = xnn_init_hardware_config();
     assert(hardware_config != NULL);
     (void) hardware_config;  // May be unused.
+    #if XNN_ENABLE_AVX2
+      if (hardware_config->arch_flags & xnn_arch_x86_avx2) {
+        s8_maxpool_config.ukernel = XNN_INIT_MAXPOOL_UKERNEL(xnn_s8_maxpool_minmax_ukernel_9p__avx2_u32);
+        s8_maxpool_config.init.s8 = xnn_init_s8_minmax_scalar_params;
+      } else
+    #endif
     #if XNN_ENABLE_SSE41
       if (hardware_config->arch_flags & xnn_arch_x86_sse4_1) {
         s8_maxpool_config.ukernel = XNN_INIT_MAXPOOL_UKERNEL(xnn_s8_maxpool_minmax_ukernel_9p__sse41_u16);
